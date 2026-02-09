@@ -1,0 +1,158 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Статистика | {{ request.app.title }}</title>
+    <style>
+        * { margin: 0; padding: 0; box-sizing: border-box; }
+        body {
+            font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif;
+            background: #f5f5f5;
+            padding: 40px 20px;
+        }
+        .container {
+            max-width: 1200px;
+            margin: 0 auto;
+        }
+        h1 {
+            color: #1a1a2e;
+            margin-bottom: 30px;
+        }
+        .cards {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(250px, 1fr));
+            gap: 20px;
+            margin-bottom: 40px;
+        }
+        .card {
+            background: white;
+            padding: 25px;
+            border-radius: 12px;
+            box-shadow: 0 2px 8px rgba(0,0,0,0.1);
+        }
+        .card h3 {
+            color: #999;
+            font-size: 14px;
+            font-weight: normal;
+            margin-bottom: 10px;
+            text-transform: uppercase;
+        }
+        .card .value {
+            font-size: 36px;
+            font-weight: bold;
+            color: #667eea;
+        }
+        .table-container {
+            background: white;
+            padding: 25px;
+            border-radius: 12px;
+            box-shadow: 0 2px 8px rgba(0,0,0,0.1);
+        }
+        table {
+            width: 100%;
+            border-collapse: collapse;
+        }
+        th, td {
+            padding: 12px;
+            text-align: left;
+            border-bottom: 1px solid #eee;
+        }
+        th {
+            color: #999;
+            font-weight: normal;
+            font-size: 14px;
+            text-transform: uppercase;
+        }
+        td {
+            color: #333;
+        }
+        .loading {
+            text-align: center;
+            padding: 40px;
+            color: #999;
+        }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <h1>📊 Статистика продаж</h1>
+        
+        <div class="cards" id="cards">
+            <div class="card">
+                <h3>Сегодня</h3>
+                <div class="value" id="today-revenue">-</div>
+                <small id="today-orders">-</small>
+            </div>
+            <div class="card">
+                <h3>Посещений</h3>
+                <div class="value" id="today-visits">-</div>
+                <small id="today-conversion">-</small>
+            </div>
+            <div class="card">
+                <h3>Всего продаж</h3>
+                <div class="value" id="total-orders">-</div>
+                <small id="avg-check">-</small>
+            </div>
+            <div class="card">
+                <h3>Общий доход</h3>
+                <div class="value" id="total-revenue">-</div>
+            </div>
+        </div>
+
+        <div class="table-container">
+            <h2>Последние 30 дней</h2>
+            <table>
+                <thead>
+                    <tr>
+                        <th>Дата</th>
+                        <th>Посещений</th>
+                        <th>Заказов</th>
+                        <th>Доход</th>
+                    </tr>
+                </thead>
+                <tbody id="daily-table">
+                    <tr><td colspan="4" class="loading">Загрузка...</td></tr>
+                </tbody>
+            </table>
+        </div>
+    </div>
+
+    <script>
+        async function loadStats() {
+            try {
+                const res = await fetch('/api/stats');
+                const data = await res.json();
+                
+                // Сегодня
+                document.getElementById('today-revenue').textContent = data.today.revenue + ' ₽';
+                document.getElementById('today-orders').textContent = data.today.orders + ' заказов';
+                document.getElementById('today-visits').textContent = data.today.visits;
+                document.getElementById('today-conversion').textContent = 'Конверсия: ' + data.today.conversion + '%';
+                
+                // Всего
+                document.getElementById('total-orders').textContent = data.total.orders;
+                document.getElementById('avg-check').textContent = 'Средний чек: ' + data.total.avg_check + ' ₽';
+                document.getElementById('total-revenue').textContent = data.total.revenue + ' ₽';
+                
+                // Таблица
+                const tbody = document.getElementById('daily-table');
+                tbody.innerHTML = data.daily.map(d => `
+                    <tr>
+                        <td>${d.date}</td>
+                        <td>${d.visits}</td>
+                        <td>${d.orders}</td>
+                        <td>${d.revenue} ₽</td>
+                    </tr>
+                `).join('');
+                
+            } catch (err) {
+                console.error('Error loading stats:', err);
+            }
+        }
+        
+        loadStats();
+        setInterval(loadStats, 30000); // Обновление каждые 30 сек
+    </script>
+</body>
+</html>
