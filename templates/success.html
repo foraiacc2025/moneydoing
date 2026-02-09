@@ -1,0 +1,99 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Спасибо за покупку! | {{ product_name }}</title>
+    <style>
+        * { margin: 0; padding: 0; box-sizing: border-box; }
+        body {
+            font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif;
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            min-height: 100vh;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            padding: 20px;
+        }
+        .container {
+            max-width: 600px;
+            background: white;
+            border-radius: 20px;
+            padding: 50px 40px;
+            box-shadow: 0 20px 60px rgba(0,0,0,0.3);
+            text-align: center;
+        }
+        .icon {
+            font-size: 80px;
+            margin-bottom: 20px;
+        }
+        h1 {
+            color: #1a1a2e;
+            font-size: 32px;
+            margin-bottom: 15px;
+        }
+        p {
+            color: #555;
+            font-size: 18px;
+            line-height: 1.6;
+            margin-bottom: 30px;
+        }
+        .download-btn {
+            display: inline-block;
+            padding: 18px 40px;
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            color: white;
+            text-decoration: none;
+            border-radius: 10px;
+            font-size: 18px;
+            font-weight: bold;
+            transition: transform 0.2s;
+        }
+        .download-btn:hover {
+            transform: scale(1.05);
+        }
+        .status {
+            margin-top: 30px;
+            padding: 20px;
+            background: #f8f9fa;
+            border-radius: 10px;
+            font-size: 14px;
+            color: #666;
+        }
+        .pending {
+            background: #fff3cd;
+            color: #856404;
+        }
+    </style>
+</head>
+<body>
+    <div class="container">
+        {% if order.status == 'delivered' %}
+            <div class="icon">🎉</div>
+            <h1>Спасибо за покупку!</h1>
+            <p>Ваш заказ <strong>#{{ order.id[:8] }}</strong> успешно оплачен.<br>
+            Письмо со ссылкой на скачивание отправлено на <strong>{{ order.email }}</strong></p>
+            
+            {% if download_url %}
+                <a href="{{ download_url }}" class="download-btn">📥 Скачать продукт</a>
+            {% endif %}
+        {% else %}
+            <div class="icon">⏳</div>
+            <h1>Проверяем оплату...</h1>
+            <p>Пожалуйста, подождите. Страница обновится автоматически.</p>
+            <div class="status pending">
+                Статус: {{ order.status }}
+            </div>
+            <script>
+                setTimeout(() => window.location.reload(), 3000);
+            </script>
+        {% endif %}
+
+        <div class="status">
+            <strong>Заказ:</strong> #{{ order.id[:8] }}<br>
+            <strong>Email:</strong> {{ order.email }}<br>
+            <strong>Сумма:</strong> {{ order.amount }} ₽
+        </div>
+    </div>
+</body>
+</html>

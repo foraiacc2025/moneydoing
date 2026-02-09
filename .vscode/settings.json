@@ -1,0 +1,5 @@
+{
+    "powerquery.client.additionalSymbolsDirectories": [
+        "/workspaces/moneydoing/.vscode/excel-pq-symbols"
+    ]
+}
